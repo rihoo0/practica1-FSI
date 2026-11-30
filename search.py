@@ -7,8 +7,7 @@ functions."""
 
 from utils import *
 import random
-import sys
-
+import time
 
 # ______________________________________________________________________________
 
@@ -94,18 +93,31 @@ class Node:
 ## Uninformed Search algorithms
 
 def graph_search(problem, fringe):
-    """Search through the successors of a problem to find a goal.
-    The argument fringe should be an empty queue.
-    If two paths reach a state, only use the best one. [Fig. 3.18]"""
     closed = {}
+    inicio = time.time()
+    generados = 1      # la raíz cuenta como generada
+    visitados = 0
     fringe.append(Node(problem.initial))
     while fringe:
         node = fringe.pop()
+        visitados += 1
+
         if problem.goal_test(node.state):
+            tiempo = round((time.time() - inicio) * 1000, 3)
+            print("Nodos generados:", generados)
+            print("Nodos visitados:", visitados)
+            print("Tiempo de ejecución (ms):", tiempo)
             return node
         if node.state not in closed:
             closed[node.state] = True
-            fringe.extend(node.expand(problem))
+            hijos = node.expand(problem)
+            generados += len(hijos)
+            fringe.extend(hijos)
+    tiempo = round((time.time() - inicio) * 1000, 3)
+    print("No existe solución")
+    print("Nodos generados:", generados)
+    print("Nodos visitados:", visitados)
+    print("Tiempo de ejecución (ms):", tiempo)
     return None
 
 
@@ -118,7 +130,15 @@ def depth_first_graph_search(problem):
     """Search the deepest nodes in the search tree first. [p 74]"""
     return graph_search(problem, Stack())
 
+def ramificacion_y_acotacion_graph_search(problem):
+    """Ramificacion y acotacion, lista abierta ordeada por coste acumulado"""
+    # Solo cambia la estructura de la lista abierta
+    return graph_search(problem, RamificacionYAcotacion())
 
+def ramificacion_y_acotacion_subestimacion_graph_search(problem):
+    """Ramificacion y acotacion, lista abierta ordeada por f = g + h"""
+    # Solo cambia la estructura de la lista abierta
+    return graph_search(problem, RamificacionYAcotacionSubestimacion(problem))
 
 # _____________________________________________________________________________
 # The remainder of this file implements examples for the search algorithms.
