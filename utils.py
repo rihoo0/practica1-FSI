@@ -2,6 +2,8 @@
 #______________________________________________________________________________
 # Simple Data Structures: infinity, Dict, Struct
 
+import math
+
 infinity = 1.0e400
 
 
@@ -544,10 +546,42 @@ class FIFOQueue(Queue):
         return e
 
 
+class RamificacionYAcotacion(Queue):
+    """Lista abierta ordenada por coste acumulado g."""
+
+    def __init__(self):
+        self.A = []
+
+    def coste(self, nodo):
+        # Criterio de ordenación: coste acumulado hasta el nodo
+        return nodo.path_cost
+
+    def append(self, item):
+        self.A.append(item)          # solo se usa con el nodo raíz
+        self.A.sort(key=self.coste)
+
+    def __len__(self):
+        return len(self.A)
+
+    def extend(self, items):
+        self.A.extend(items)         # entran los hijos
+        self.A.sort(key=self.coste)  # y se reordena la lista por coste
+
+    def pop(self):
+        return self.A.pop(0)         # el primero es el de menor coste
+
+
+class RamificacionYAcotacionSubestimacion(RamificacionYAcotacion):
+    """Lista abierta ordenada por f = g + h. Solo cambia el criterio de ordenación."""
+
+    def __init__(self, problem):
+        RamificacionYAcotacion.__init__(self)
+        self.problem = problem       # lo necesitamos para calcular h
+
+    def coste(self, nodo):
+        # f = coste acumulado (g) + distancia en línea recta al objetivo (h)
+        return nodo.path_cost + self.problem.h(nodo)
 
 ## Fig: The idea is we can define things like Fig[3,10] later.
 ## Alas, it is Fig[3,10] not Fig[3.10], because that would be the same as Fig[3.1]
 Fig = {}
-
-
-
